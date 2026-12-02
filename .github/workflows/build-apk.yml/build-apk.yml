@@ -1,0 +1,39 @@
+name: CALC PRO MAX APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'CALC_PRO_MAX_ANDROID.zip'
+      - '.github/workflows/build-apk.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Installer Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Installer Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.10.2'
+
+      - name: Extraire le projet
+        run: unzip -o CALC_PRO_MAX_ANDROID.zip -d extracted
+
+      - name: Compiler APK
+        working-directory: extracted/CALC_PRO_MAX
+        run: gradle assembleDebug
+
+      - name: Télécharger APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: CALC-PRO-MAX-APK
+          path: extracted/CALC_PRO_MAX/app/build/outputs/apk/debug/*.apk
